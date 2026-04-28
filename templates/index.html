@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="网页端电影院购票系统 - 在线选座、支付、会员服务">
+    <meta name="keywords" content="电影院,购票,在线选座,电影票,会员">
+    <title>电影院购票系统</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --primary-dark: #b20710;
+            --secondary-color: #141414;
+            --bg-dark: #181818;
+            --text-light: #f5f5f5;
+            --text-muted: #999;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+        }
+        
+        .navbar {
+            background-color: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .navbar-brand {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .navbar-brand:hover {
+            color: var(--primary-dark);
+        }
+        
+        .nav-link {
+            color: var(--text-light);
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20cinema%20interior%20with%20large%20screen%20and%20comfortable%20seats%20warm%20lighting%20atmospheric%20movie%20theater%20experience&image_size=landscape_16_9');
+            background-size: cover;
+            background-position: center;
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            padding: 4rem 0;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            color: var(--text-light);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 0.75rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+        
+        .btn-outline-light {
+            padding: 0.75rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            color: var(--text-light);
+        }
+        
+        .movie-card {
+            background-color: var(--secondary-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(229, 9, 20, 0.2);
+        }
+        
+        .movie-poster {
+            height: 350px;
+            object-fit: cover;
+            width: 100%;
+        }
+        
+        .movie-info {
+            padding: 1rem;
+        }
+        
+        .movie-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .movie-genres {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .movie-rating {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        
+        .cinema-card {
+            background-color: var(--secondary-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .cinema-card:hover {
+            background-color: #1f1f1f;
+            transform: translateX(10px);
+        }
+        
+        .cinema-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .cinema-address {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .cinema-rating {
+            color: #ffc107;
+        }
+        
+        .feature-card {
+            background-color: var(--secondary-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            color: var(--text-light);
+        }
+        
+        .feature-title {
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+        }
+        
+        .feature-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-desc {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .footer {
+            background-color: var(--secondary-color);
+            padding: 3rem 0 1.5rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-title {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        .social-links a {
+            color: var(--text-light);
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        .search-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            color: var(--text-light);
+        }
+        
+        .search-box:focus {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-color);
+            color: var(--text-light);
+            box-shadow: 0 0 0 0.25rem rgba(229, 9, 20, 0.25);
+        }
+        
+        .search-box::placeholder {
+            color: var(--text-muted);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .movie-poster {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-film"></i> 电影院购票系统
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="bi bi-list text-white"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="bi bi-house"></i> 首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#movies"><i class="bi bi-film"></i> 电影</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#cinemas"><i class="bi bi-buildings"></i> 影院</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features"><i class="bi bi-star"></i> 会员</a>
+                    </li>
+                </ul>
+                
+                <form class="d-flex me-3" role="search">
+                    <input class="form-control search-box" type="search" placeholder="搜索电影或影院...">
+                </form>
+                
+                <div class="d-flex align-items-center">
+                    <a href="#" class="nav-link me-2"><i class="bi bi-person"></i> 登录</a>
+                    <a href="#" class="btn btn-primary">注册</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="hero-title">畅享观影新体验</h1>
+                    <p class="hero-subtitle">
+                        在线选座、便捷支付、会员尊享，让每一次观影都成为难忘的体验。
+                        覆盖全国数千家影院，海量影片实时更新。
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#movies" class="btn btn-primary">
+                            <i class="bi bi-ticket-perforated"></i> 立即购票
+                        </a>
+                        <a href="#features" class="btn btn-outline-light">
+                            <i class="bi bi-star"></i> 了解会员
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="movies" class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center mb-5">
+                <i class="bi bi-film"></i> 热映电影
+            </h2>
+            
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-4 col-6">
+                    <div class="movie-card">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=epic%20science%20fiction%20movie%20poster%20futuristic%20space%20adventure%20dramatic%20lighting%20cinematic%20quality&image_size=portrait_4_3" 
+                             class="movie-poster" alt="电影海报">
+                        <div class="movie-info">
+                            <h5 class="movie-title">星际穿越2</h5>
+                            <p class="movie-genres">科幻 / 冒险 / 悬疑</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="movie-rating"><i class="bi bi-star-fill"></i> 9.2</span>
+                                <button class="btn btn-sm btn-primary">购票</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-6">
+                    <div class="movie-card">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=action%20thriller%20movie%20poster%20intense%20dramatic%20scene%20dark%20moody%20cinematic%20quality&image_size=portrait_4_3" 
+                             class="movie-poster" alt="电影海报">
+                        <div class="movie-info">
+                            <h5 class="movie-title">潜行追踪</h5>
+                            <p class="movie-genres">动作 / 犯罪 / 悬疑</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="movie-rating"><i class="bi bi-star-fill"></i> 8.8</span>
+                                <button class="btn btn-sm btn-primary">购票</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-6">
+                    <div class="movie-card">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=romantic%20comedy%20movie%20poster%20heartwarming%20colorful%20vibrant%20lovely%20couple%20cinematic%20quality&image_size=portrait_4_3" 
+                             class="movie-poster" alt="电影海报">
+                        <div class="movie-info">
+                            <h5 class="movie-title">爱在黄昏时</h5>
+                            <p class="movie-genres">爱情 / 喜剧 / 剧情</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="movie-rating"><i class="bi bi-star-fill"></i> 8.5</span>
+                                <button class="btn btn-sm btn-primary">购票</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-6">
+                    <div class="movie-card">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=animated%20family%20movie%20poster%20colorful%20friendly%20characters%20magical%20adventure%20cinematic%20quality&image_size=portrait_4_3" 
+                             class="movie-poster" alt="电影海报">
+                        <div class="movie-info">
+                            <h5 class="movie-title">魔法奇缘</h5>
+                            <p class="movie-genres">动画 / 奇幻 / 冒险</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="movie-rating"><i class="bi bi-star-fill"></i> 9.0</span>
+                                <button class="btn btn-sm btn-primary">购票</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="#" class="btn btn-outline-light">查看更多电影 <i class="bi bi-chevron-right"></i></a>
+            </div>
+        </div>
+    </section>
+    
+    <section id="cinemas" class="py-5 bg-dark">
+        <div class="container">
+            <h2 class="section-title text-center mb-5">
+                <i class="bi bi-buildings"></i> 热门影院
+            </h2>
+            
+            <div class="row">
+                <div class="col-lg-6 mb-3">
+                    <div class="cinema-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="cinema-name">万达影城（大悦城店）</h4>
+                                <p class="cinema-address"><i class="bi bi-geo-alt"></i> 北京市朝阳区朝阳北路101号大悦城7层</p>
+                                <div class="d-flex gap-3">
+                                    <span class="cinema-rating"><i class="bi bi-star-fill"></i> 4.9</span>
+                                    <span class="text-muted"><i class="bi bi-telephone"></i> 010-85551234</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary">选座购票</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-3">
+                    <div class="cinema-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="cinema-name">金逸影城（国贸店）</h4>
+                                <p class="cinema-address"><i class="bi bi-geo-alt"></i> 北京市朝阳区建国门外大街1号国贸商城北区B2</p>
+                                <div class="d-flex gap-3">
+                                    <span class="cinema-rating"><i class="bi bi-star-fill"></i> 4.8</span>
+                                    <span class="text-muted"><i class="bi bi-telephone"></i> 010-65052888</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary">选座购票</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-3">
+                    <div class="cinema-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="cinema-name">CGV影城（颐堤港店）</h4>
+                                <p class="cinema-address"><i class="bi bi-geo-alt"></i> 北京市朝阳区酒仙桥路18号颐堤港3层</p>
+                                <div class="d-flex gap-3">
+                                    <span class="cinema-rating"><i class="bi bi-star-fill"></i> 4.7</span>
+                                    <span class="text-muted"><i class="bi bi-telephone"></i> 010-84263000</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary">选座购票</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-3">
+                    <div class="cinema-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="cinema-name">博纳国际影城（悠唐店）</h4>
+                                <p class="cinema-address"><i class="bi bi-geo-alt"></i> 北京市朝阳区朝外大街18号悠唐购物中心5层</p>
+                                <div class="d-flex gap-3">
+                                    <span class="cinema-rating"><i class="bi bi-star-fill"></i> 4.6</span>
+                                    <span class="text-muted"><i class="bi bi-telephone"></i> 010-65881999</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary">选座购票</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="#" class="btn btn-outline-light">查看更多影院 <i class="bi bi-chevron-right"></i></a>
+            </div>
+        </div>
+    </section>
+    
+    <section id="features" class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center mb-5">
+                <i class="bi bi-star"></i> 会员尊享权益
+            </h2>
+            
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="feature-card">
+                        <i class="bi bi-ticket-perforated feature-icon"></i>
+                        <h5 class="feature-title">购票优惠</h5>
+                        <p class="feature-desc">会员专享8折起购票优惠，生日当月免费观影1次，节假日额外积分奖励。</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="feature-card">
+                        <i class="bi bi-clock-history feature-icon"></i>
+                        <h5 class="feature-title">优先购票</h5>
+                        <p class="feature-desc">黄金场次提前3天购票，热门影片优先选座，不再错过精彩瞬间。</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="feature-card">
+                        <i class="bi bi-gift feature-icon"></i>
+                        <h5 class="feature-title">积分兑换</h5>
+                        <p class="feature-desc">消费1元累计1积分，积分可兑换免费电影票、爆米花、饮料等好礼。</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="feature-card">
+                        <i class="bi bi-person-check feature-icon"></i>
+                        <h5 class="feature-title">专属服务</h5>
+                        <p class="feature-desc">VIP会员专属休息室，免费停车2小时，优先检票入场通道。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="#" class="btn btn-primary btn-lg">
+                    <i class="bi bi-star"></i> 立即开通会员
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h5 class="footer-title">
+                        <i class="bi bi-film"></i> 电影院购票系统
+                    </h5>
+                    <p class="text-muted">
+                        为您提供最便捷的在线购票服务，覆盖全国数千家影院，让观影更简单、更实惠。
+                    </p>
+                    <div class="social-links mt-3">
+                        <a href="#"><i class="bi bi-wechat"></i></a>
+                        <a href="#"><i class="bi bi-sina-weibo"></i></a>
+                        <a href="#"><i class="bi bi-qq"></i></a>
+                        <a href="#"><i class="bi bi-bilibili"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 mb-4">
+                    <h6 class="text-white mb-3">快速链接</h6>
+                    <ul class="footer-links">
+                        <li><a href="#">热门电影</a></li>
+                        <li><a href="#">即将上映</a></li>
+                        <li><a href="#">影院查询</a></li>
+                        <li><a href="#">会员中心</a></li>
+                        <li><a href="#">优惠活动</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 mb-4">
+                    <h6 class="text-white mb-3">帮助中心</h6>
+                    <ul class="footer-links">
+                        <li><a href="#">购票指南</a></li>
+                        <li><a href="#">退票改签</a></li>
+                        <li><a href="#">会员说明</a></li>
+                        <li><a href="#">常见问题</a></li>
+                        <li><a href="#">联系客服</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 mb-4">
+                    <h6 class="text-white mb-3">联系我们</h6>
+                    <ul class="footer-links">
+                        <li class="text-muted"><i class="bi bi-telephone"></i> 客服热线：400-123-4567</li>
+                        <li class="text-muted"><i class="bi bi-envelope"></i> 邮箱：support@cinema.com</li>
+                        <li class="text-muted"><i class="bi bi-clock"></i> 工作时间：9:00-23:00</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="bg-secondary">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="text-muted mb-0">
+                        &copy; 2024 电影院购票系统. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <ul class="footer-links d-flex justify-content-md-end gap-3 mb-0">
+                        <li><a href="#">隐私政策</a></li>
+                        <li><a href="#">服务条款</a></li>
+                        <li><a href="#">网站地图</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navbar = document.querySelector('.navbar');
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 100) {
+                    navbar.style.backgroundColor = 'rgba(0, 0, 0, 0.98)';
+                } else {
+                    navbar.style.backgroundColor = 'rgba(0, 0, 0, 0.95)';
+                }
+            });
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
